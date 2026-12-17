@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="摸鱼卡">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1b18" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>印尼语摸鱼卡</title>
+<style>
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#2b2622; --soft:#8a7f72; --line:#e6dccb;
+  --accent:#c8553d; --good:#4f8a5b; --again:#d08c2f; --chip:#efe6d6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1d1b18; --card:#28251f; --ink:#f0e9dc; --soft:#a59a8a; --line:#3a352d;
+         --accent:#e07a5f; --good:#7fb68a; --again:#e0a84f; --chip:#332f28; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0 8px 0 0;font-weight:650;letter-spacing:.3px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button,.chip{border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff}
+.spacer{flex:1}
+.chip.on{background:var(--ink);color:var(--bg)}
+.chip.small{font-size:13px;padding:4px 10px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px 0;min-height:0}
+.stage{width:min(640px,100%);display:flex;flex-direction:column;align-items:center;gap:16px}
+.card{width:100%;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 8px 24px rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 24px;text-align:center;cursor:pointer;transition:transform .18s ease,opacity .18s ease;position:relative}
+.card .big{font-size:clamp(30px,6vw,46px);font-weight:650;line-height:1.2}
+.card .zh{font-size:clamp(24px,4.6vw,34px)}
+.card .ex{margin-top:16px;color:var(--soft);font-size:17px}
+.card .ex b{color:var(--ink);font-weight:550}
+.card .en{margin-top:8px;color:var(--soft);font-size:13px;opacity:.8}
+.card .hint{position:absolute;bottom:12px;font-size:12px;color:var(--soft);opacity:.7}
+.card .tag{position:absolute;top:12px;left:16px;font-size:12px;color:var(--soft)}
+.card.out-l{transform:translateX(-40px) rotate(-4deg);opacity:0}
+.card.out-r{transform:translateX(40px) rotate(4deg);opacity:0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 22px;font:inherit;font-size:16px;cursor:pointer;background:var(--chip);color:var(--ink)}
+.btn.again{background:var(--again);color:#fff}.btn.good{background:var(--good);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:active,.tile:active,.card:active{transform:scale(.97)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;
+  font-size:18px;transition:all .15s;min-height:56px;display:flex;align-items:center;justify-content:center}
+.tile.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.tile.ok{background:var(--good);color:#fff;border-color:transparent}
+.tile.bad{background:var(--again);color:#fff;border-color:transparent}
+.tile.gone{opacity:0;transform:scale(.6);pointer-events:none}
+.q{font-size:clamp(28px,5.5vw,42px);font-weight:650;text-align:center}
+.sub{color:var(--soft);font-size:14px;text-align:center}
+.built{min-height:64px;width:100%;border-bottom:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px}
+.word{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:18px;cursor:pointer}
+.word.used{opacity:.25;pointer-events:none}
+.abjad{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;width:100%}
+.abjad .tile{flex-direction:column;min-height:66px;padding:6px}
+.abjad .tile small{color:var(--soft);font-size:14px}
+.abjad .tile.hot small{color:var(--accent);font-weight:650}
+footer{padding:10px 16px 14px;text-align:center;color:var(--soft);font-size:14px;min-height:46px}
+.bar{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 14px 6px}
+.stat{font-size:13px;color:var(--soft)}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.progress{height:4px;background:var(--line);border-radius:4px;width:100%;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width linear}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal .box{background:var(--bg);border-radius:18px;padding:18px;width:min(640px,100%);max-height:85vh;overflow:auto}
+.klist{display:flex;flex-wrap:wrap;gap:8px}
+.say{cursor:pointer;border-bottom:1px dotted var(--soft)}
+.tin{width:100%;font:inherit;font-size:24px;text-align:center;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.tin:focus{border-color:var(--accent)}
+.tin.ok{border-color:var(--good)} .tin.bad{border-color:var(--again)}
+.diff b{color:var(--again)} .diff{font-size:22px;letter-spacing:.5px}
+.tagr{position:absolute;top:10px;right:14px}
+.badge{display:inline-block;font-size:12px;border:1px solid;border-radius:999px;padding:0 8px;line-height:18px;white-space:nowrap}
+.tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.tiles4 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.tiles4 b{display:block;font-size:26px}
+.lbar{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;font-size:13px;width:100%}
+.stack i{display:block;height:100%}
+.stack{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}
+.wlist{width:100%;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.wrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.wrow:last-child{border-bottom:0}
+.wrow small{color:var(--soft)}
+.wrow button{border:0;background:var(--chip);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
+main.scroll{justify-content:flex-start;overflow:auto}
+kbd{font:12px ui-monospace,monospace;background:var(--chip);border-radius:4px;padding:1px 5px}
+
+.typeex{width:100%;margin:10px auto 2px;display:flex;flex-direction:column;gap:6px;max-width:560px;text-align:left}
+.tex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column}
+.tex b{color:var(--ink);font-weight:550;font-size:17px}.tex span{color:var(--soft);font-size:14px}
+
+/* ---------- phone ---------- */
+button,.tile,.card,.word,.wrow,.tex{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.card{touch-action:pan-y}
+.setup{text-align:left;line-height:1.7;font-size:15px;user-select:text;-webkit-user-select:text}
+.setup ol{padding-left:22px;margin:8px 0}.setup a{color:var(--accent)}
+.setup input{width:100%;font:16px ui-monospace,monospace;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 10px}
+.setup .err{color:var(--accent);min-height:22px}
+@media (max-width:640px){
+  html,body{height:auto}
+  body{min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{padding:8px 12px;gap:6px}
+  header h1{font-size:16px;margin:0}
+  nav{order:9;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  nav button{flex:none;padding:8px 13px}
+  .bar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:2px 12px 8px}
+  .bar>*{flex:none}
+  nav::-webkit-scrollbar,.bar::-webkit-scrollbar{display:none}
+  .chip.small{padding:6px 11px}
+  main,main.scroll{justify-content:flex-start;overflow:visible;padding:8px 14px 0}
+  .stage{gap:12px}
+  .card{min-height:min(300px,42vh);padding:32px 18px 34px}
+  .btn{padding:12px 17px}
+  .tile{font-size:17px}
+  .wlist{max-height:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌴 印尼语摸鱼卡</h1>
+  <nav id="modes"></nav>
+  <span class="spacer"></span>
+  <button class="chip small" id="syncBtn">☁️</button>
+  <button class="chip small" id="langBtn">EN</button>
+  <button class="chip small" id="voiceBtn" title="选择语音、语速">🗣 语音</button>
+  <button class="chip small" id="soundBtn" title="朗读 (S)">🔊</button>
+</header>
+<div class="bar" id="lessonBar"></div>
+<main><div class="stage" id="stage"></div></main>
+<footer id="tip"></footer>
+
+<script src="ui_en.js"></script>
+<script src="sync.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

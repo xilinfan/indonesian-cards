@@ -1,0 +1,11 @@
+# 公开仓库只放网页程序。课程内容、笔记和进度在私有仓库 indonesian-data。
+*
+!.gitignore
+!index.html
+!app.js
+!boot.js
+!sync.js
+!sw.js
+!ui_en.js
+!manifest.webmanifest
+!icon-*.png
